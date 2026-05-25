@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/bulkcategory/db" VERSION="20260520" COMMENT="XMLDB file for local_bulkcategory"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+  <TABLES>
+
+    <!--
+      local_bulkcategory_template
+      Stores saved level configurations so admins can reuse setups
+      without re-entering the same data every semester.
+      e.g. "Standard UG Semester Setup" = 8 semesters, A,B,C sections
+    -->
+    <TABLE NAME="local_bulkcategory_template" COMMENT="Saved bulk category creation templates">
+      <FIELDS>
+        <FIELD NAME="id"           TYPE="int"  LENGTH="10" NOTNULL="true"  SEQUENCE="true"
+               COMMENT="Primary key"/>
+        <FIELD NAME="name"         TYPE="char" LENGTH="255" NOTNULL="true"
+               COMMENT="Human-readable template name e.g. UG Standard Semester"/>
+        <FIELD NAME="description"  TYPE="text" NOTNULL="false"
+               COMMENT="Optional description of when to use this template"/>
+        <FIELD NAME="input_mode"   TYPE="char" LENGTH="10"  NOTNULL="true"  DEFAULT="form"
+               COMMENT="form or csv"/>
+        <FIELD NAME="levels_json"  TYPE="text" NOTNULL="true"
+               COMMENT="JSON array of level objects: [{label,values,prefix},...}]"/>
+        <FIELD NAME="timecreated"  TYPE="int"  LENGTH="10" NOTNULL="true"  DEFAULT="0"
+               COMMENT="Unix timestamp when template was saved"/>
+        <FIELD NAME="timemodified" TYPE="int"  LENGTH="10" NOTNULL="true"  DEFAULT="0"
+               COMMENT="Unix timestamp when template was last updated"/>
+        <FIELD NAME="createdby"    TYPE="int"  LENGTH="10" NOTNULL="true"  DEFAULT="0"
+               COMMENT="Moodle user id of creator"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+    <!--
+      local_bulkcategory_log
+      Audit trail of every bulk creation run.
+      Lets admins see who created what and when.
+    -->
+    <TABLE NAME="local_bulkcategory_log" COMMENT="Audit log of bulk category creation runs">
+      <FIELDS>
+        <FIELD NAME="id"          TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"      TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"
+               COMMENT="Moodle user who ran the operation"/>
+        <FIELD NAME="input_mode"  TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="form"
+               COMMENT="form or csv"/>
+        <FIELD NAME="programids"  TYPE="text" NOTNULL="true"
+               COMMENT="JSON array of parent category IDs that were targeted"/>
+        <FIELD NAME="levels_json" TYPE="text" NOTNULL="true"
+               COMMENT="Snapshot of the level config used in this run"/>
+        <FIELD NAME="created"     TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"
+               COMMENT="Number of categories created in this run"/>
+        <FIELD NAME="skipped"     TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"
+               COMMENT="Number of categories skipped (already existed)"/>
+        <FIELD NAME="errors"      TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"
+               COMMENT="Number of errors encountered"/>
+        <FIELD NAME="timecreated" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"
+               COMMENT="Unix timestamp of the run"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+      </INDEXES>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>
